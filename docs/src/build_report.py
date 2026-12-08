@@ -106,7 +106,7 @@ ul { margin: 4pt 0; padding-left: 16pt; } li { margin: 2pt 0; }
 def build_html():
     return f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>
 <div class="cover">
-<h1>PulseFit — Health &amp; Fitness Club Management System</h1>
+<h1>VitalsDB — Health &amp; Fitness Club Management System</h1>
 <div class="meta">COMP 3005 Final Project · Fall 2026 · Solo submission<br>
 Yug Batra · Student #101318475 · Carleton University<br>
 Stack: PostgreSQL 16 · Python 3 · SQLAlchemy 2 ORM · Flask web UI<br>
@@ -114,7 +114,7 @@ Demo video: <b>[add unlisted YouTube link here]</b></div>
 </div>
 
 <h2>1. Overview</h2>
-<p>PulseFit is a database-driven web application for a fitness club with three separated roles.
+<p>VitalsDB is a database-driven web application for a fitness club with three separated roles.
 <b>Members</b> register, maintain their profile and goals, log time-stamped health metrics, see a dashboard,
 book/reschedule/cancel personal-training (PT) sessions and register for group classes. <b>Trainers</b> declare
 weekly or one-off availability, see their schedule and look up (read-only) the members they train.
@@ -302,7 +302,7 @@ if __name__ == "__main__":
         page.pdf(path=str(ROOT / "docs" / "ERD.pdf"), format="Letter", print_background=True,
                  display_header_footer=True, header_template="<span></span>",
                  footer_template='<div style="font-size:8px;width:100%;text-align:center;color:#888">'
-                                 'PulseFit · COMP 3005 · page <span class="pageNumber"></span> of '
+                                 'VitalsDB · COMP 3005 · page <span class="pageNumber"></span> of '
                                  '<span class="totalPages"></span></div>',
                  margin={"top": "0.6in", "bottom": "0.7in", "left": "0.6in", "right": "0.6in"})
         browser.close()

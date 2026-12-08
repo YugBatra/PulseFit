@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}PulseFit{% endblock %} · PulseFit Club</title>
+  <title>{% block title %}VitalsDB{% endblock %} · VitalsDB</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -11,7 +11,7 @@
 {% if role %}
 <div class="shell">
   <aside class="side">
-    <div class="logo">Pulse<span>Fit</span></div>
+    <div class="logo">Vitals<span>DB</span></div>
     <div class="role-tag">{{ role }} portal</div>
     <nav>
       {% if role == 'member' %}

@@ -26,7 +26,7 @@ def register():
             flash(str(err), "error")
             return render_template("member/register.html", genders=GENDERS, form=f)
         session.update(role="member", user_id=member.member_id, name=member.full_name)
-        flash(f"Welcome to PulseFit, {member.first_name}! Your membership #{member.member_id} "
+        flash(f"Welcome to VitalsDB, {member.first_name}! Your membership #{member.member_id} "
               "is active.", "success")
         return redirect(url_for("member.dashboard"))
     return render_template("member/register.html", genders=GENDERS, form={})

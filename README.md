@@ -1,4 +1,4 @@
-# PulseFit: Health & Fitness Club Management System
+# VitalsDB: Health & Fitness Club Management System
 
 COMP 3005 Final Project (Fall 2026), solo submission by Yug Batra (101318475).
 

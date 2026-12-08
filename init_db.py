@@ -36,26 +36,26 @@ def at(d: date, hh: int, mm: int = 0) -> datetime:
 def seed(db):
     # ---------------- people ----------------
     admins = [
-        AdminStaff(first_name="Priya", last_name="Shah", email="priya.shah@pulsefit.ca",
+        AdminStaff(first_name="Priya", last_name="Shah", email="priya.shah@vitalsdb.ca",
                    position="Operations Manager"),
-        AdminStaff(first_name="Marcus", last_name="Lee", email="marcus.lee@pulsefit.ca",
+        AdminStaff(first_name="Marcus", last_name="Lee", email="marcus.lee@vitalsdb.ca",
                    position="Front Desk Supervisor"),
-        AdminStaff(first_name="Hannah", last_name="Gagnon", email="hannah.gagnon@pulsefit.ca",
+        AdminStaff(first_name="Hannah", last_name="Gagnon", email="hannah.gagnon@vitalsdb.ca",
                    position="Billing Coordinator"),
     ]
     trainers = {
-        "alex": Trainer(first_name="Alex", last_name="Chen", email="alex.chen@pulsefit.ca",
+        "alex": Trainer(first_name="Alex", last_name="Chen", email="alex.chen@vitalsdb.ca",
                         phone="613-555-0101", specialization="Strength & Conditioning",
                         certification="NSCA-CSCS", hired_on=date(2021, 3, 1)),
         "jordan": Trainer(first_name="Jordan", last_name="Rivera",
-                          email="jordan.rivera@pulsefit.ca", phone="613-555-0102",
+                          email="jordan.rivera@vitalsdb.ca", phone="613-555-0102",
                           specialization="Yoga & Mobility", certification="RYT-500",
                           hired_on=date(2022, 6, 15)),
-        "sam": Trainer(first_name="Sam", last_name="Okafor", email="sam.okafor@pulsefit.ca",
+        "sam": Trainer(first_name="Sam", last_name="Okafor", email="sam.okafor@vitalsdb.ca",
                        phone="613-555-0103", specialization="HIIT & Cardio",
                        certification="ACE-CPT", hired_on=date(2023, 1, 9)),
         "maya": Trainer(first_name="Maya", last_name="Thompson",
-                        email="maya.thompson@pulsefit.ca", phone="613-555-0104",
+                        email="maya.thompson@vitalsdb.ca", phone="613-555-0104",
                         specialization="Pilates & Rehab", certification="CSEP-CPT",
                         hired_on=date(2020, 9, 1)),
     }

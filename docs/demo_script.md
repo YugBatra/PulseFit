@@ -7,7 +7,7 @@ Keep VS Code open beside the browser. Times are cumulative.
 ---
 
 ## 0:00 – 0:30 · Intro
-"PulseFit, a Health & Fitness Club Management System. Solo project, PostgreSQL with the SQLAlchemy ORM and
+"VitalsDB, a Health & Fitness Club Management System. Solo project, PostgreSQL with the SQLAlchemy ORM and
 a Flask web interface. I implemented all 13 operations: 6 member, 3 trainer and 4 admin."
 
 ## 0:30 – 2:00 · ER model (docs/ERD.pdf, page 3)
