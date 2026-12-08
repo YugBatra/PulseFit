@@ -17,7 +17,10 @@ from sqlalchemy.schema import CreateIndex, CreateTable  # noqa: E402
 from models import Base  # noqa: E402
 
 sys.path.insert(0, str(SRC))
-from diagrams import RELATIONSHIPS  # noqa: E402
+from diagrams import ENTITIES, RELATIONSHIPS  # noqa: E402
+
+# entity name -> its table, e.g. "PTSession" -> pt_session
+TABLES = {m.class_.__name__: m.local_table for m in Base.registry.mappers}
 
 
 def esc(s):
@@ -50,6 +53,34 @@ def schema_rows():
     return "\n".join(rows)
 
 
+def entity_rows(weak):
+    """Mapping steps 1 and 2: one row per regular (or weak) entity."""
+    rows = []
+    for name, (_attrs, is_weak) in ENTITIES.items():
+        if is_weak == weak:
+            t = TABLES[name]
+            pk = ", ".join(c.name for c in t.primary_key.columns)
+            rows.append(f"<tr><td>{name}</td><td><code>{t.name}</code></td><td>({pk})</td></tr>")
+    return "\n".join(rows)
+
+
+def fk_rows(ratio):
+    """Mapping steps 3 and 4: the foreign key each relationship turned into."""
+    rows = []
+    for (rel, l, lc, _lt, r, rc, _rt, ident, _attrs) in RELATIONSHIPS:
+        if (lc, rc) != ratio or ident:
+            continue  # identifying relationships were mapped in step 2
+        child, parent = TABLES[r], TABLES[l]
+        for fk in child.foreign_keys:
+            if fk.column.table is parent:
+                col = fk.parent
+                extra = " UNIQUE" if col.unique else ""
+                rows.append(f"<tr><td><b>{rel}</b> ({l} – {r})</td>"
+                            f"<td><code>{child.name}.{col.name}{extra}</code> → {parent.name}</td>"
+                            f"<td>{'yes (partial)' if col.nullable else 'no (total)'}</td></tr>")
+    return "\n".join(rows)
+
+
 def ddl_excerpt(table_name):
     t = Base.metadata.tables[table_name]
     out = str(CreateTable(t).compile(dialect=postgresql.dialect())).strip()
@@ -78,6 +109,92 @@ def rel_rows():
                     f"<td>{l} – {r}</td><td>{card}</td><td>{l}: {part(lt)}<br>{r}: {part(rt)}</td>"
                     f"<td>{mapping}{'; attribute ' + ', '.join(attrs) if attrs else ''}</td></tr>")
     return "\n".join(rows)
+
+
+# ----------------------------------------------------------------- normalization proof
+SINGLE_KEY = "Every key is a single attribute, so no attribute can depend on part of a key."
+# (relation, candidate keys and FDs, 2NF argument, 3NF argument)
+NORMALIZATION = [
+    ("member",
+     "Keys: member_id, email.<br>member_id → first_name, last_name, email, date_of_birth, gender, phone, joined_on; "
+     "email → member_id",
+     SINGLE_KEY,
+     "The only determinants are member_id and email, both keys. Age is not stored (date_of_birth → age would be "
+     "transitive)."),
+    ("trainer",
+     "Keys: trainer_id, email.<br>trainer_id → first_name, last_name, email, phone, specialization, certification, "
+     "hired_on; email → trainer_id",
+     SINGLE_KEY,
+     "Only keys determine other attributes; specialization does not fix certification (each trainer has their own)."),
+    ("admin_staff",
+     "Keys: admin_id, email.<br>admin_id → first_name, last_name, email, position; email → admin_id",
+     SINGLE_KEY,
+     "Only keys determine other attributes."),
+    ("fitness_goal",
+     "Key: goal_id.<br>goal_id → member_id, goal_type, description, target_value, start_date, target_date, status",
+     SINGLE_KEY,
+     "The unit of a target follows from goal_type but is not stored, so there is no goal_type → unit dependency. "
+     "Member details are reached through member_id, not copied."),
+    ("health_metric",
+     "Key: (member_id, recorded_at).<br>(member_id, recorded_at) → weight_kg, height_cm, resting_heart_rate, "
+     "body_fat_pct, notes",
+     "member_id alone does not determine a reading (a member has many) and recorded_at alone does not either "
+     "(two members can record at the same moment). Every measurement needs the whole key.",
+     "No measurement determines another. BMI is not stored, since it would depend on weight and height."),
+    ("trainer_availability",
+     "Key: availability_id.<br>availability_id → trainer_id, day_of_week, specific_date, start_time, end_time",
+     SINGLE_KEY,
+     "specific_date implies a weekday, but a row stores day_of_week only when specific_date is NULL (CHECK one_kind), "
+     "so nothing is derived from a non-key attribute."),
+    ("room",
+     "Keys: room_id, name.<br>room_id → name, room_type, capacity; name → room_id",
+     SINGLE_KEY,
+     "room_type does not determine capacity (rooms of one type differ in size). Both determinants are keys."),
+    ("pt_session",
+     "Key: session_id.<br>session_id → member_id, trainer_id, room_id, start_time, end_time, status, notes, booked_at",
+     SINGLE_KEY,
+     "No trainer, room or member details are copied in, which avoids e.g. session_id → room_id → capacity."),
+    ("group_class",
+     "Key: class_id.<br>class_id → name, description, trainer_id, room_id, start_time, end_time, capacity, status",
+     SINGLE_KEY,
+     "capacity belongs to the class (it may be below the room's), so it does not depend on room_id. "
+     "The registration count is computed, never stored."),
+    ("class_registration",
+     "Key: (member_id, class_id).<br>(member_id, class_id) → registered_at",
+     "registered_at describes one member signing up for one class; neither member_id nor class_id alone "
+     "determines it.",
+     "Only one non-key attribute, so there is nothing for it to depend on transitively."),
+    ("equipment",
+     "Key: equipment_id.<br>equipment_id → name, equipment_type, room_id, status, purchased_on",
+     SINGLE_KEY,
+     "Room details are reached through room_id, not copied. name does not determine equipment_type."),
+    ("maintenance_ticket",
+     "Key: ticket_id.<br>ticket_id → equipment_id, reported_by, issue, priority, status, assigned_to, reported_at, "
+     "resolved_at, resolution_notes",
+     SINGLE_KEY,
+     "The ticket's room is reached through equipment_id, not stored again. Reporter details stay in admin_staff."),
+    ("invoice",
+     "Key: invoice_id.<br>invoice_id → member_id, created_by, issued_on, due_date, status",
+     SINGLE_KEY,
+     "Total and balance are not stored. status is kept because 'void' cannot be derived; the other values are "
+     "kept in sync by triggers (Section 5)."),
+    ("invoice_line_item",
+     "Keys: (invoice_id, line_no); pt_session_id when not NULL.<br>(invoice_id, line_no) → service_type, "
+     "description, quantity, unit_price, pt_session_id, class_id; pt_session_id → (invoice_id, line_no)",
+     "invoice_id alone does not determine a line's fields (an invoice has many lines), and line_no alone means "
+     "nothing without its invoice. Every attribute needs the whole key.",
+     "amount = quantity × unit_price is derived, not stored. unit_price is set per line, so service_type or "
+     "class_id do not determine it. pt_session_id is itself a key."),
+    ("payment",
+     "Key: payment_id.<br>payment_id → invoice_id, amount, method, paid_at, reference",
+     SINGLE_KEY,
+     "Only payment_id determines other attributes; invoice details are reached through invoice_id."),
+]
+
+
+def normalization_rows():
+    return "\n".join(f"<tr><td><b>{rel}</b></td><td>{fds}</td><td>{nf2}</td><td>{nf3}</td></tr>"
+                     for rel, fds, nf2, nf3 in NORMALIZATION)
 
 
 CSS = """
@@ -143,6 +260,10 @@ the SQLAlchemy ORM; nothing is hard-coded.</p>
 <li>Trainers may only see members who have a PT session with them or attend one of their classes, and can never edit member data.</li>
 <li>Prices are entered by the admin per line item. Payments are simulated (random <code>SIM-</code> reference). A payment can never exceed the balance and a void invoice accepts no payments.</li>
 <li>A PT session can be billed at most once (UNIQUE on <code>invoice_line_item.pt_session_id</code>).</li>
+<li>Every person has exactly one email (used to identify them) and at most one phone number, so both are single-valued.</li>
+<li>A person's name is a composite of first and last name, so members can be searched and sorted by either part.</li>
+<li>Anything a member can have several of (goals, metric readings, bookings) has its own attributes and history, so it is
+modelled as an entity, not as a multi-valued attribute.</li>
 </ul>
 
 <h2 class="break">2. Conceptual design — ER model</h2>
@@ -150,8 +271,22 @@ the SQLAlchemy ORM; nothing is hard-coded.</p>
 <table class="legend"><tr>
 <td><b>Notation.</b> Rectangle = entity, header orange + thick border = weak entity · diamond = relationship, double diamond = identifying relationship ·
 <u><b>bold underline</b></u> = key, <u><i>italic underline</i></u> = partial key of a weak entity, <i>(derived)</i> = computed, not stored ·
+<i>(composite)</i> with └ components = composite attribute · every other attribute is simple and single-valued ·
 labels 1 / N / M = cardinality ratio · double line = total participation, single line = partial participation ·
 foreign keys are deliberately <b>not</b> shown — they appear only after mapping (Section 3).</td></tr></table>
+
+<h3>Attribute types</h3>
+<table><tr><th>Type</th><th>Attributes</th><th>Reason</th></tr>
+<tr><td>Key</td><td>member_id, trainer_id, admin_id, goal_id, availability_id, room_id, session_id, class_id,
+equipment_id, ticket_id, invoice_id, payment_id</td><td>Surrogate keys; emails and room name are extra candidate keys (unique).</td></tr>
+<tr><td>Partial key</td><td>HealthMetric.recorded_at, InvoiceLineItem.line_no</td><td>Unique only within their owner (Member, Invoice).</td></tr>
+<tr><td>Composite</td><td>name (first_name, last_name) of Member, Trainer, AdminStaff</td><td>The parts are searched and sorted on their own.</td></tr>
+<tr><td>Simple</td><td>all other attributes</td><td>Atomic values (dates, times, amounts, statuses, text).</td></tr>
+<tr><td>Multi-valued</td><td>none</td><td>One email and one phone per person; repeating data (goals, readings, bookings) are entities.</td></tr>
+<tr><td>Derived</td><td>Member.age, GroupClass.spots_taken, Invoice.total, Invoice.balance, InvoiceLineItem.amount</td>
+<td>Computed from date_of_birth, registrations, line items and payments; never stored.</td></tr>
+<tr><td>Relationship attribute</td><td>REGISTERS_FOR.registered_at</td><td>Describes a member–class pair, not either entity alone.</td></tr>
+</table>
 
 <h3 class="break">Relationships, cardinality and participation</h3>
 <table><tr><th>Relationship</th><th>Entities</th><th>Ratio</th><th>Participation</th><th>Mapped as</th></tr>
@@ -166,16 +301,50 @@ sides because invoices may be system-generated (nullable <code>created_by</code>
 (member, recorded_at). <b>InvoiceLineItem</b> is weak: line 3 only means something within its invoice.</p>
 
 <h2 class="break">3. Mapping the ER model to relations</h2>
-<p>The standard mapping algorithm was applied:</p>
-<ul>
-<li><b>Strong entities</b> → one relation each, with a surrogate <code>SERIAL</code> primary key; natural keys (emails, room name) become UNIQUE constraints.</li>
-<li><b>Weak entities</b> → relation whose PK = owner's PK + partial key: <code>health_metric(<u>member_id</u>, <u>recorded_at</u>, …)</code>, <code>invoice_line_item(<u>invoice_id</u>, <u>line_no</u>, …)</code>, with <code>ON DELETE CASCADE</code> to the owner.</li>
-<li><b>1:N relationships</b> → FK on the N side; total participation on the N side → FK is <code>NOT NULL</code>.</li>
-<li><b>1:1 relationship</b> (BILLS_SESSION) → FK on the side with partial participation, declared <code>UNIQUE</code> and nullable.</li>
-<li><b>M:N relationship</b> REGISTERS_FOR → its own relation <code>class_registration(<u>member_id</u>, <u>class_id</u>, registered_at)</code>, PK = both FKs, the relationship attribute becomes a column.</li>
-<li><b>Derived attributes</b> (age, spots_taken, invoice total/balance, line amount) are not stored; they are computed in queries or as Python properties on the ORM classes.</li>
-<li><b>Domain constraints</b> → CHECK constraints (status enumerations, positive capacity/price/quantity, value ranges for metrics, end &gt; start, "exactly one of day_of_week / specific_date").</li>
-</ul>
+<p>The six steps of the standard mapping algorithm were applied in order.</p>
+
+<h3>Step 1 — Regular entities</h3>
+<p>Each regular entity becomes a relation with all its simple attributes; the key becomes the primary key
+(<code>SERIAL</code>) and the other candidate keys (emails, room name) become UNIQUE. The composite attribute
+<i>name</i> is stored as its components first_name and last_name. Derived attributes are not stored.</p>
+<table><tr><th>Entity</th><th>Relation</th><th>Primary key</th></tr>
+{entity_rows(weak=False)}
+</table>
+
+<h3>Step 2 — Weak entities</h3>
+<p>Each weak entity becomes a relation whose primary key is the owner's key plus the partial key. The owner's key
+is also a foreign key with <code>ON DELETE CASCADE</code>, so the weak rows disappear with their owner. This
+also maps the identifying relationships RECORDS and CONTAINS.</p>
+<table><tr><th>Entity</th><th>Relation</th><th>Primary key</th></tr>
+{entity_rows(weak=True)}
+</table>
+
+<h3>Step 3 — 1:1 relationships</h3>
+<p>The foreign key goes on the side with partial participation (a line item may bill no session), declared
+<code>UNIQUE</code> so each session is billed at most once, and nullable.</p>
+<table><tr><th>Relationship</th><th>Foreign key</th><th>NULL allowed?</th></tr>
+{fk_rows(("1", "1"))}
+</table>
+
+<h3>Step 4 — 1:N relationships</h3>
+<p>The key of the 1 side is added as a foreign key on the N side. Total participation on the N side makes it
+<code>NOT NULL</code>.</p>
+<table><tr><th>Relationship</th><th>Foreign key</th><th>NULL allowed?</th></tr>
+{fk_rows(("1", "N"))}
+</table>
+
+<h3>Step 5 — M:N relationships</h3>
+<p>REGISTERS_FOR becomes its own relation <code>class_registration(<u>member_id</u>, <u>class_id</u>,
+registered_at)</code>. Its primary key is both foreign keys, and the relationship attribute registered_at becomes a
+column.</p>
+
+<h3>Step 6 — Multi-valued attributes</h3>
+<p>The model has no multi-valued attributes (see the assumptions in Section 1 and the attribute types in
+Section 2), so this step creates no relations.</p>
+
+<h3>Constraints</h3>
+<p>Domain rules become CHECK constraints: status enumerations, positive capacity, price and quantity, value
+ranges for metrics, end &gt; start, and "exactly one of day_of_week / specific_date".</p>
 
 <h3>Relational schema (PK underlined, FK italic)</h3>
 <table><tr><th>Relation</th><th>Primary key</th><th>Foreign keys</th><th>Unique</th><th>CHECK constraints</th></tr>
@@ -187,26 +356,17 @@ sides because invoices may be system-generated (nullable <code>created_by</code>
 <pre>{esc(ddl_excerpt("pt_session"))}</pre>
 
 <h2 class="break">4. Normalization</h2>
-<p>For each relation the non-trivial functional dependencies are listed below. In every case the left-hand
-side is a (candidate) key, so every relation is in <b>BCNF</b>, and therefore also in 3NF.</p>
-<table><tr><th>Relation</th><th>Functional dependencies</th><th>Notes</th></tr>
-<tr><td>member</td><td>member_id → all attributes; email → member_id</td><td>email is a second candidate key (UNIQUE). Age is derived from date_of_birth, not stored.</td></tr>
-<tr><td>trainer / admin_staff</td><td>trainer_id → all; email → trainer_id (same for admin)</td><td>Two candidate keys, both superkeys.</td></tr>
-<tr><td>fitness_goal</td><td>goal_id → member_id, goal_type, description, target_value, start_date, target_date, status</td><td>The unit of a target is implied by goal_type and is not stored, so there is no goal_type → unit dependency.</td></tr>
-<tr><td>health_metric</td><td>(member_id, recorded_at) → weight_kg, height_cm, resting_heart_rate, body_fat_pct, notes</td><td>BMI etc. are not stored (they would depend on two non-key attributes).</td></tr>
-<tr><td>trainer_availability</td><td>availability_id → trainer_id, day_of_week, specific_date, start_time, end_time</td><td></td></tr>
-<tr><td>room</td><td>room_id → name, room_type, capacity; name → room_id</td><td></td></tr>
-<tr><td>pt_session</td><td>session_id → member_id, trainer_id, room_id, start_time, end_time, status, notes, booked_at</td><td>Trainer or room details are not copied in, which avoids transitive dependencies such as session_id → room_id → capacity.</td></tr>
-<tr><td>group_class</td><td>class_id → name, description, trainer_id, room_id, start_time, end_time, capacity, status</td><td>The number of registrations is counted, never stored.</td></tr>
-<tr><td>class_registration</td><td>(member_id, class_id) → registered_at</td><td></td></tr>
-<tr><td>equipment / maintenance_ticket</td><td>equipment_id → …; ticket_id → …</td><td>The room of a ticket is reached through equipment, not stored twice.</td></tr>
-<tr><td>invoice</td><td>invoice_id → member_id, created_by, issued_on, due_date, status</td><td>The total and balance are not stored. <i>status</i> is kept because "void" can't be derived; the other values are kept in sync by triggers (Section 5).</td></tr>
-<tr><td>invoice_line_item</td><td>(invoice_id, line_no) → service_type, description, quantity, unit_price, pt_session_id, class_id; pt_session_id → (invoice_id, line_no) when not null</td><td>amount = quantity × unit_price is derived.</td></tr>
-<tr><td>payment</td><td>payment_id → invoice_id, amount, method, paid_at, reference</td><td></td></tr>
+<p><b>Method.</b> For each relation we list its candidate keys and non-trivial functional dependencies (FDs), then check:</p>
+<ul>
+<li><b>1NF</b> — every attribute is atomic (the composite name is stored as two columns and there are no multi-valued attributes) and every relation has a primary key.</li>
+<li><b>2NF</b> — 1NF and no <i>partial dependency</i>: no non-key attribute depends on only part of a composite key. A relation whose keys are all single attributes cannot have one, so only health_metric, class_registration and invoice_line_item need a real argument.</li>
+<li><b>3NF</b> — 2NF and no <i>transitive dependency</i>: no non-key attribute depends on another non-key attribute. We show that every FD's left side is a candidate key, which proves BCNF and therefore 3NF.</li>
+</ul>
+<table><tr><th>Relation</th><th>Candidate keys and FDs</th><th>2NF: no partial dependency</th><th>3NF: no transitive dependency</th></tr>
+{normalization_rows()}
 </table>
-<p>No relation has repeating groups (1NF), partial dependencies on part of a composite key (2NF —
-health_metric, class_registration and invoice_line_item each have attributes depending on the whole key) or
-transitive dependencies through a non-key attribute (3NF/BCNF).</p>
+<p><b>Result.</b> Every relation is in 2NF and 3NF (in fact BCNF), so no decomposition was needed. Values that would
+break 3NF if stored (age, spots taken, line amount, invoice total and balance) are derived instead (Section 2).</p>
 
 <h2>5. View, triggers and indexes</h2>
 <h3>Views</h3>
@@ -293,7 +453,7 @@ if __name__ == "__main__":
     from playwright.sync_api import sync_playwright
 
     html_path = SRC / "report.html"
-    html_path.write_text(build_html())
+    html_path.write_text(build_html(), encoding="utf-8")
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page()

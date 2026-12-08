@@ -9,14 +9,16 @@ OUT = Path(__file__).resolve().parent
 
 # ---------------------------------------------------------------------------
 # Conceptual ER model (no foreign keys - those appear only after mapping)
-# name: (attributes, weak?)   "_x" = key, "~x" = partial key, "/x" = derived
+# name: (attributes, weak?)   "_x" = key, "~x" = partial key, "/x" = derived,
+#                             "+x" = composite, ">x" = component of the composite above
 # ---------------------------------------------------------------------------
 ENTITIES = {
-    "Member": (["_member_id", "first_name", "last_name", "email (unique)", "date_of_birth",
-                "gender", "phone", "joined_on", "/age"], False),
-    "Trainer": (["_trainer_id", "first_name", "last_name", "email (unique)", "phone",
-                 "specialization", "certification", "hired_on"], False),
-    "AdminStaff": (["_admin_id", "first_name", "last_name", "email (unique)", "position"], False),
+    "Member": (["_member_id", "+name", ">first_name", ">last_name", "email (unique)",
+                "date_of_birth", "gender", "phone", "joined_on", "/age"], False),
+    "Trainer": (["_trainer_id", "+name", ">first_name", ">last_name", "email (unique)",
+                 "phone", "specialization", "certification", "hired_on"], False),
+    "AdminStaff": (["_admin_id", "+name", ">first_name", ">last_name", "email (unique)",
+                    "position"], False),
     "FitnessGoal": (["_goal_id", "goal_type", "description", "target_value", "start_date",
                      "target_date", "status"], False),
     "HealthMetric": (["~recorded_at", "weight_kg", "height_cm", "resting_heart_rate",
@@ -96,6 +98,10 @@ def entity_label(name, attrs, weak):
             cell = f"<U><I>{a[1:]}</I></U>  (partial key)"
         elif a.startswith("/"):
             cell = f"<I>{a[1:]}</I>  (derived)"
+        elif a.startswith("+"):
+            cell = f"{a[1:]}  (composite)"
+        elif a.startswith(">"):
+            cell = f"&#160;&#160;&#160;&#160;└ {a[1:]}"
         else:
             cell = a
         rows.append(f'<TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="10">{cell}</FONT></TD></TR>')
@@ -176,7 +182,7 @@ def relational_dot():
 
 
 def render(dot_src: str, stem: str):
-    (OUT / f"{stem}.dot").write_text(dot_src)
+    (OUT / f"{stem}.dot").write_text(dot_src, encoding="utf-8", newline="\n")
     for fmt in ("svg", "png"):
         args = ["dot", f"-T{fmt}", str(OUT / f"{stem}.dot"), "-o", str(OUT / f"{stem}.{fmt}")]
         if fmt == "png":

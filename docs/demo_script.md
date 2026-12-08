@@ -16,15 +16,20 @@ a Flask web interface. I implemented all 13 operations: 6 member, 3 trainer and 
 - The M:N relationship **REGISTERS_FOR** with its attribute registered_at.
 - Double lines mean total participation: a PT session must have a member, trainer and room.
 - BILLS_SESSION is 1:1, so a session is billed at most once.
+- Attribute types (section 2 table): `name` is composite (first_name, last_name), age / spots_taken /
+  totals are derived, and there are no multi-valued attributes (one email and phone per person).
 - Assumptions (page 1): PT rooms are auto-assigned, availability is weekly or one-off, no passwords.
 
 ## 2:00 – 3:30 · ER → relational mapping + ORM classes
-- ERD.pdf section 3: strong → table, weak → composite PK, 1:N → FK on the N side, M:N → `class_registration`.
+- ERD.pdf section 3, Steps 1–6: regular entities → tables, weak entities → owner key + partial key,
+  1:1 → UNIQUE FK, 1:N → FK on the N side (NOT NULL when participation is total),
+  M:N → `class_registration`, multi-valued attributes → none.
 - Open `models/scheduling.py`: show `PTSession` (FKs, `CheckConstraint`, `Index`, `relationship`).
 - Open `models/health.py`: `HealthMetric` composite primary key = weak entity.
 - `ClassRegistration` = association class for the M:N relationship.
-- Normalization (ERD.pdf section 4): every FD has a key on the left side, so BCNF. Totals are derived,
-  not stored.
+- Normalization (ERD.pdf section 4): for each table, show the 2NF column (no attribute depends on part of a
+  key, e.g. health_metric needs both member_id and recorded_at) and the 3NF column (every FD has a key on
+  the left, so BCNF). Totals are derived, not stored.
 
 ## 3:30 – 4:30 · Database definition via the ORM
 - `init_db.py`: `Base.metadata.drop_all()` / `create_all()`, then `seed()` creates objects with `add_all()`.

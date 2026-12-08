@@ -1,4 +1,4 @@
-"""Database objects that live beside the tables: 2 views, 4 triggers, plus indexes.
+"""Database objects that live beside the tables: 2 views and 5 triggers.
 
 Views and triggers have no first-class ORM equivalent, so this is the one
 place raw SQL is used. It is attached to the ORM metadata through
