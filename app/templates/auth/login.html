@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="hero">
+  <div class="logo">Pulse<span style="color:var(--accent)">Fit</span> Club</div>
+  <p class="sub">Health &amp; Fitness Club Management System. Choose a role and an account to continue.</p>
+</div>
+
+<div class="grid g3">
+  {% for role_key, title, blurb in [
+      ('member', 'Member', 'Track health metrics and goals, book personal training, join classes.'),
+      ('trainer', 'Trainer', 'Set availability, view your schedule, look up your clients.'),
+      ('admin', 'Admin staff', 'Rooms, class schedule, equipment maintenance and billing.')] %}
+  <div class="card role-card">
+    <h2>{{ title }}</h2>
+    <p class="muted small">{{ blurb }}</p>
+    <form method="post">
+      <input type="hidden" name="role" value="{{ role_key }}">
+      <div class="field">
+        <label for="u-{{ role_key }}">Account</label>
+        <select id="u-{{ role_key }}" name="user_id" required>
+          <option value="">Choose…</option>
+          {% for u in accounts[role_key] %}
+            <option value="{{ u.member_id or u.trainer_id or u.admin_id }}">{{ u.full_name }} · {{ u.email }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit">Log in as {{ title|lower }}</button>
+    </form>
+    {% if role_key == 'member' %}
+      <p class="small" style="margin-top:1rem">New here? <a href="{{ url_for('member.register') }}">Register as a member →</a></p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

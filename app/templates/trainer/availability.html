@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Availability{% endblock %}
+{% block content %}
+<h1>Availability</h1>
+<p class="sub">Members can only book you inside these windows. Overlapping windows are rejected by the <code>trg_availability_no_overlap</code> trigger.</p>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Add a weekly slot</h2>
+    <form method="post">
+      <input type="hidden" name="kind" value="recurring">
+      <div class="field"><label>Day</label>
+        <select name="day_of_week">{% for n, d in days.items() %}<option value="{{ n }}">{{ d }}</option>{% endfor %}</select></div>
+      <div class="row">
+        <div class="field"><label>From</label><input type="time" name="start_time" step="900" required></div>
+        <div class="field"><label>To</label><input type="time" name="end_time" step="900" required></div>
+      </div>
+      <button type="submit">Add weekly slot</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Add a one-off slot</h2>
+    <form method="post">
+      <input type="hidden" name="kind" value="one_off">
+      <div class="field"><label>Date</label><input type="date" name="specific_date" required></div>
+      <div class="row">
+        <div class="field"><label>From</label><input type="time" name="start_time" step="900" required></div>
+        <div class="field"><label>To</label><input type="time" name="end_time" step="900" required></div>
+      </div>
+      <button type="submit">Add one-off slot</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Weekly</h2>
+    <table>
+      {% for a in recurring %}
+        <tr><td><strong>{{ days[a.day_of_week] }}</strong></td><td>{{ a.start_time.strftime('%H:%M') }}–{{ a.end_time.strftime('%H:%M') }}</td>
+          <td class="right"><form class="inline" method="post" action="{{ url_for('trainer.delete_availability', availability_id=a.availability_id) }}">
+            <button class="btn-sm btn-ghost">Remove</button></form></td></tr>
+      {% else %}<tr><td class="empty">No weekly slots.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>One-off</h2>
+    <table>
+      {% for a in one_off %}
+        <tr><td><strong>{{ a.specific_date.strftime('%a %b %d, %Y') }}</strong></td><td>{{ a.start_time.strftime('%H:%M') }}–{{ a.end_time.strftime('%H:%M') }}</td>
+          <td class="right"><form class="inline" method="post" action="{{ url_for('trainer.delete_availability', availability_id=a.availability_id) }}">
+            <button class="btn-sm btn-ghost">Remove</button></form></td></tr>
+      {% else %}<tr><td class="empty">No one-off slots.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

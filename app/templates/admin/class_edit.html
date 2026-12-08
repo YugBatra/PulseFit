@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Edit class{% endblock %}
+{% block content %}
+<h1>Edit "{{ c.name }}"</h1>
+<p class="sub">{{ c.spots_taken }} of {{ c.capacity }} spots taken. Capacity can't drop below the number already registered.</p>
+<div class="card">
+  <form method="post">
+    <div class="row">
+      <div class="field" style="grid-column: span 2"><label>Class name</label><input name="name" value="{{ c.name }}" required></div>
+      <div class="field"><label>Trainer</label>
+        <select name="trainer_id">{% for t in trainers %}<option value="{{ t.trainer_id }}" {{ 'selected' if t.trainer_id == c.trainer_id }}>{{ t.full_name }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Room</label>
+        <select name="room_id">{% for r in rooms %}<option value="{{ r.room_id }}" {{ 'selected' if r.room_id == c.room_id }}>{{ r.name }} (fits {{ r.capacity }})</option>{% endfor %}</select></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Date</label><input type="date" name="date" value="{{ c.start_time.date() }}" required></div>
+      <div class="field"><label>Start</label><input type="time" name="start_time" step="900" value="{{ c.start_time.strftime('%H:%M') }}" required></div>
+      <div class="field"><label>Minutes</label><input type="number" name="duration" value="{{ duration }}" min="15" max="180"></div>
+      <div class="field"><label>Capacity</label><input type="number" name="capacity" value="{{ c.capacity }}" min="1"></div>
+    </div>
+    <div class="field"><label>Description</label><input name="description" value="{{ c.description or '' }}"></div>
+    <div class="actions"><button type="submit">Save changes</button>
+      <a class="btn btn-ghost" href="{{ url_for('admin.classes') }}">Back</a></div>
+  </form>
+</div>
+{% endblock %}

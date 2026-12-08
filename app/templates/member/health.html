@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Health history{% endblock %}
+{% block content %}
+<h1>Health history</h1>
+<p class="sub">Every measurement is stored as a new, time-stamped row. Nothing is overwritten.</p>
+
+<div class="card">
+  <h2>Log a new measurement</h2>
+  <form method="post">
+    <div class="row">
+      <div class="field"><label>Weight (kg)</label><input name="weight_kg" type="number" step="0.1"></div>
+      <div class="field"><label>Height (cm)</label><input name="height_cm" type="number" step="0.1"></div>
+      <div class="field"><label>Resting HR (bpm)</label><input name="resting_heart_rate" type="number"></div>
+      <div class="field"><label>Body fat (%)</label><input name="body_fat_pct" type="number" step="0.1"></div>
+    </div>
+    <div class="field"><label>Notes</label><input name="notes" placeholder="Optional, e.g. measured after morning run"></div>
+    <button type="submit">Record measurement</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>History ({{ history|length }} entries)</h2>
+  <table>
+    <tr><th>Recorded</th><th class="num">Weight (kg)</th><th class="num">Height (cm)</th>
+        <th class="num">Resting HR</th><th class="num">Body fat %</th><th>Notes</th></tr>
+    {% for h in history %}
+    <tr>
+      <td>{{ h.recorded_at|dt('%b %d, %Y %H:%M') }}</td>
+      <td class="num">{{ h.weight_kg if h.weight_kg is not none else '–' }}</td>
+      <td class="num">{{ h.height_cm if h.height_cm is not none else '–' }}</td>
+      <td class="num">{{ h.resting_heart_rate if h.resting_heart_rate is not none else '–' }}</td>
+      <td class="num">{{ h.body_fat_pct if h.body_fat_pct is not none else '–' }}</td>
+      <td class="muted small">{{ h.notes or '' }}</td>
+    </tr>
+    {% else %}<tr><td colspan="6" class="empty">No measurements recorded yet.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

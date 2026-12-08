@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ member.full_name }}{% endblock %}
+{% block content %}
+<h1>{{ member.full_name }}</h1>
+<p class="sub">{{ member.gender }} · age {{ member.age }} · member since {{ member.joined_on.strftime('%b %Y') }} · <span class="badge">read-only</span></p>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Goals</h2>
+    <table>
+      {% for g in goals %}
+        <tr><td>{{ g.description }}</td><td class="num">{{ g.target_value if g.target_value is not none else '' }}</td>
+            <td><span class="badge b-{{ g.status }}">{{ g.status }}</span></td></tr>
+      {% else %}<tr><td class="empty">No goals.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Recent classes attended</h2>
+    <table>
+      {% for c in recent_classes %}
+        <tr><td>{{ c.start_time|dt('%b %d') }}</td><td>{{ c.name }}</td><td class="muted">{{ c.trainer.full_name }}</td></tr>
+      {% else %}<tr><td class="empty">No classes attended yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Recent health metrics</h2>
+  <table>
+    <tr><th>Recorded</th><th class="num">Weight</th><th class="num">Height</th><th class="num">Resting HR</th><th class="num">Body fat %</th></tr>
+    {% for h in metrics %}
+      <tr><td>{{ h.recorded_at|dt('%b %d, %Y') }}</td>
+        <td class="num">{{ h.weight_kg if h.weight_kg is not none else '–' }}</td>
+        <td class="num">{{ h.height_cm if h.height_cm is not none else '–' }}</td>
+        <td class="num">{{ h.resting_heart_rate if h.resting_heart_rate is not none else '–' }}</td>
+        <td class="num">{{ h.body_fat_pct if h.body_fat_pct is not none else '–' }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No metrics recorded.</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Sessions with you</h2>
+  <table>
+    {% for s in sessions_with_me %}
+      <tr><td>{{ s.start_time|dt }}</td><td><span class="badge b-{{ s.status }}">{{ s.status }}</span></td><td class="muted small">{{ s.notes or '' }}</td></tr>
+    {% else %}<tr><td class="empty">No PT sessions with you.</td></tr>{% endfor %}
+  </table>
+</div>
+<a href="{{ url_for('trainer.members') }}">← Back to search</a>
+{% endblock %}

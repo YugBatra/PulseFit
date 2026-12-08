@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ inv.invoice_id }}{% endblock %}
+{% block content %}
+<div class="between">
+  <div>
+    <h1>Invoice #{{ inv.invoice_id }} <span class="badge b-{{ inv.status }}" style="vertical-align:middle">{{ inv.status|label }}</span></h1>
+    <p class="sub">{{ inv.member.full_name }} · issued {{ inv.issued_on.strftime('%b %d, %Y') }} · due {{ inv.due_date.strftime('%b %d, %Y') }}{% if inv.creator %} · created by {{ inv.creator.full_name }}{% endif %}</p>
+  </div>
+  {% if inv.status != 'void' and not inv.payments %}
+    <form method="post" action="{{ url_for('admin.void', invoice_id=inv.invoice_id) }}" onsubmit="return confirm('Void this invoice?')">
+      <button class="btn-ghost btn-sm">Void invoice</button></form>
+  {% endif %}
+</div>
+
+<div class="grid g3">
+  <div class="stat"><div class="k">Total</div><div class="v">{{ inv.total|money }}</div></div>
+  <div class="stat"><div class="k">Paid</div><div class="v">{{ inv.amount_paid|money }}</div></div>
+  <div class="stat"><div class="k">Balance</div><div class="v">{{ inv.balance|money }}</div></div>
+</div>
+
+<div class="card" style="margin-top:1.25rem">
+  <h2>Line items</h2>
+  <table>
+    <tr><th>#</th><th>Service</th><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr>
+    {% for li in inv.line_items %}
+      <tr><td>{{ li.line_no }}</td><td><span class="badge">{{ li.service_type|label }}</span></td><td>{{ li.description }}</td>
+        <td class="num">{{ li.quantity }}</td><td class="num">{{ li.unit_price|money }}</td><td class="num">{{ li.amount|money }}</td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No line items yet.</td></tr>{% endfor %}
+  </table>
+</div>
+
+{% if inv.status != 'void' %}
+<div class="grid g2">
+  <div class="card">
+    <h2>Add a line item</h2>
+    <form method="post" action="{{ url_for('admin.add_item', invoice_id=inv.invoice_id) }}">
+      <div class="row">
+        <div class="field"><label>Service</label>
+          <select name="service_type">{% for s in service_types %}<option value="{{ s }}">{{ s|label }}</option>{% endfor %}</select></div>
+        <div class="field"><label>Quantity</label><input type="number" name="quantity" value="1" min="1"></div>
+        <div class="field"><label>Unit price ($)</label><input name="unit_price" type="number" step="0.01" min="0" required></div>
+      </div>
+      <div class="field"><label>Link a PT session (optional)</label>
+        <select name="pt_session_id"><option value="">None</option>
+          {% for s in sessions %}<option value="{{ s.session_id }}">{{ s.start_time|dt('%b %d %H:%M') }} with {{ s.trainer.full_name }} ({{ s.status }})</option>{% endfor %}
+        </select>
+        <div class="small muted" style="margin-top:.25rem">Only this member's sessions that aren't billed yet are listed.</div></div>
+      <div class="field"><label>Description</label><input name="description" placeholder="e.g. Monthly membership - January"></div>
+      <button type="submit">Add line item</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Record a payment (simulated)</h2>
+    <form method="post" action="{{ url_for('admin.pay', invoice_id=inv.invoice_id) }}">
+      <div class="row">
+        <div class="field"><label>Amount ($)</label><input name="amount" type="number" step="0.01" min="0.01" value="{{ '%.2f'|format(inv.balance) if inv.balance > 0 }}" required></div>
+        <div class="field"><label>Method</label>
+          <select name="method">{% for m in methods %}<option value="{{ m }}">{{ m|label }}</option>{% endfor %}</select></div>
+      </div>
+      <button type="submit">Record payment</button>
+    </form>
+    <h3 style="margin-top:1.25rem">Payments</h3>
+    <table>
+      {% for p in inv.payments %}
+        <tr><td>{{ p.paid_at|dt('%b %d, %Y %H:%M') }}</td><td>{{ p.method|label }}</td><td class="muted small">{{ p.reference }}</td><td class="num">{{ p.amount|money }}</td></tr>
+      {% else %}<tr><td class="empty">No payments yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endif %}
+<a href="{{ url_for('admin.billing') }}">← All invoices</a>
+{% endblock %}

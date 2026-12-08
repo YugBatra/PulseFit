@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Billing{% endblock %}
+{% block content %}
+<h1>Billing &amp; payments</h1>
+<p class="sub">Payments are simulated. Invoice status is kept in sync by database triggers.</p>
+
+<div class="card">
+  <h2>New invoice</h2>
+  <form method="post" class="row">
+    <div class="field" style="grid-column: span 2"><label>Member</label>
+      <select name="member_id" required><option value="">Choose…</option>
+        {% for m in members %}<option value="{{ m.member_id }}">{{ m.full_name }} · {{ m.email }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Due date</label><input type="date" name="due_date" value="{{ default_due }}" required></div>
+    <div class="field"><button type="submit">Create invoice</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="between"><h2>Invoices</h2>
+    <div class="actions small">
+      {% for s in [None, 'unpaid', 'partially_paid', 'paid', 'void'] %}
+        <a href="{{ url_for('admin.billing', status=s) }}" class="badge {{ 'b-' ~ s if s }}" style="{{ 'outline:2px solid #0f6b4f' if s == status }}">{{ s|label if s else 'All' }}</a>
+      {% endfor %}
+    </div></div>
+  <table>
+    <tr><th>#</th><th>Member</th><th>Issued</th><th>Due</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th></tr>
+    {% for i in invoices %}
+    <tr>
+      <td><a href="{{ url_for('admin.invoice', invoice_id=i.invoice_id) }}">#{{ i.invoice_id }}</a></td>
+      <td>{{ i.member.full_name }}</td>
+      <td>{{ i.issued_on.strftime('%b %d, %Y') }}</td>
+      <td>{{ i.due_date.strftime('%b %d, %Y') }}</td>
+      <td class="num">{{ i.total|money }}</td>
+      <td class="num">{{ i.amount_paid|money }}</td>
+      <td class="num">{{ i.balance|money }}</td>
+      <td><span class="badge b-{{ i.status }}">{{ i.status|label }}</span></td>
+    </tr>
+    {% else %}<tr><td colspan="8" class="empty">No invoices.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

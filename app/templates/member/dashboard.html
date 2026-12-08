@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Welcome back, {{ user_name.split(' ')[0] }}</h1>
+<p class="sub">Your summary, built from the <code>member_dashboard</code> view.</p>
+
+<div class="grid g4">
+  <div class="stat"><div class="k">Weight</div>
+    <div class="v">{{ summary.latest_weight_kg or '–' }} <small>kg</small></div></div>
+  <div class="stat"><div class="k">Resting heart rate</div>
+    <div class="v">{{ summary.latest_heart_rate or '–' }} <small>bpm</small></div></div>
+  <div class="stat"><div class="k">Body fat</div>
+    <div class="v">{{ summary.latest_body_fat_pct or '–' }} <small>%</small></div></div>
+  <div class="stat"><div class="k">Classes attended</div>
+    <div class="v">{{ summary.past_classes }}</div></div>
+</div>
+<p class="muted small" style="margin:.5rem 0 1.5rem">
+  {% if summary.last_metric_at %}Last measurement {{ summary.last_metric_at|dt('%b %d, %Y') }}.{% else %}No measurements yet. <a href="{{ url_for('member.health') }}">Log your first one</a>.{% endif %}
+  {{ summary.active_goals }} active goal{{ 's' if summary.active_goals != 1 }} ·
+  {{ summary.upcoming_sessions }} upcoming PT session{{ 's' if summary.upcoming_sessions != 1 }} ·
+  {{ summary.upcoming_classes }} upcoming class{{ 'es' if summary.upcoming_classes != 1 }}
+</p>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Active goals</h2>
+    {% for g, p in goals %}
+      <div style="margin-bottom:1rem">
+        <div class="between"><strong>{{ g.description }}</strong>
+          {% if p %}<span class="small muted">{{ p.pct }}%</span>{% endif %}</div>
+        {% if p %}
+          <div class="bar"><span style="width:{{ p.pct }}%"></span></div>
+          <div class="small muted">
+            {% if p.current is not none %}{{ p.label }}: {{ p.baseline }} → {{ p.current }} (target {{ g.target_value|float|round(1) }}){% else %}No readings yet{% endif %}
+          </div>
+        {% else %}
+          <div class="small muted">{{ goal_types[g.goal_type] }}{% if g.target_date %} · by {{ g.target_date.strftime('%b %d, %Y') }}{% endif %}</div>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="empty">No active goals. <a href="{{ url_for('member.profile') }}">Set one</a>.</p>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2>Weight trend</h2>
+    {% if weight_trend|length >= 2 %}
+      {% set ws = weight_trend|map(attribute=1)|map('float')|list %}
+      {% set lo, hi = ws|min, ws|max %}
+      {% set span = (hi - lo) if hi > lo else 1 %}
+      <svg viewBox="0 0 300 110" width="100%" height="140" role="img" aria-label="Weight trend">
+        {% set n = ws|length %}
+        <polyline fill="none" stroke="#0f6b4f" stroke-width="2.5" stroke-linejoin="round"
+          points="{% for w in ws %}{{ 10 + loop.index0 * 280 / (n - 1) }},{{ 95 - (w - lo) / span * 80 }} {% endfor %}"/>
+        {% for w in ws %}
+          <circle cx="{{ 10 + loop.index0 * 280 / (n - 1) }}" cy="{{ 95 - (w - lo) / span * 80 }}" r="3.5" fill="#0f6b4f"/>
+        {% endfor %}
+      </svg>
+      <div class="between small muted"><span>{{ weight_trend[0][0]|dt('%b %d') }} · {{ ws[0] }} kg</span>
+        <span>{{ weight_trend[-1][0]|dt('%b %d') }} · {{ ws[-1] }} kg</span></div>
+    {% else %}
+      <p class="empty">Log at least two weights to see a trend.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <div class="between"><h2>Upcoming PT sessions</h2><a class="small" href="{{ url_for('member.sessions') }}">Book →</a></div>
+    <table>
+      {% for s in sessions %}
+        <tr><td>{{ s.start_time|dt }}</td><td>{{ s.trainer.full_name }}</td><td class="muted">{{ s.room.name }}</td></tr>
+      {% else %}<tr><td class="empty">Nothing booked.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <div class="between"><h2>Upcoming classes</h2><a class="small" href="{{ url_for('member.classes') }}">Browse →</a></div>
+    <table>
+      {% for c in classes %}
+        <tr><td>{{ c.start_time|dt }}</td><td>{{ c.name }}</td><td class="muted">{{ c.room.name }}</td></tr>
+      {% else %}<tr><td class="empty">Not registered for any classes.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

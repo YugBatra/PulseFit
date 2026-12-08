@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Member lookup{% endblock %}
+{% block content %}
+<h1>Member lookup</h1>
+<p class="sub">Search your clients by name (case-insensitive). You can only see members who train with you or attend your classes, and you can't edit their data.</p>
+
+<div class="card">
+  <form method="get" class="row">
+    <div class="field" style="grid-column: span 3"><label>Name</label><input name="q" value="{{ q }}" placeholder="e.g. emma, PATEL, liam p" autofocus></div>
+    <div class="field"><button type="submit">Search</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <table>
+    <tr><th>Member</th><th>Current goal</th><th>Last measurement</th><th></th></tr>
+    {% for r in results %}
+    <tr>
+      <td><strong>{{ r.member.full_name }}</strong><div class="small muted">{{ r.member.email }}</div></td>
+      <td>{% if r.goal %}{{ r.goal.description }}{% else %}<span class="muted">No active goal</span>{% endif %}</td>
+      <td class="small">{% if r.metric %}
+          {{ r.metric.recorded_at|dt('%b %d') }}:
+          {% if r.metric.weight_kg is not none %}{{ r.metric.weight_kg }} kg {% endif %}
+          {% if r.metric.resting_heart_rate is not none %}· {{ r.metric.resting_heart_rate }} bpm {% endif %}
+          {% if r.metric.body_fat_pct is not none %}· {{ r.metric.body_fat_pct }}% fat{% endif %}
+        {% else %}<span class="muted">None</span>{% endif %}</td>
+      <td class="right"><a class="btn btn-sm btn-ghost" href="{{ url_for('trainer.member_detail', member_id=r.member.member_id) }}">View</a></td>
+    </tr>
+    {% else %}<tr><td colspan="4" class="empty">No matching clients{{ ' for "' ~ q ~ '"' if q }}.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

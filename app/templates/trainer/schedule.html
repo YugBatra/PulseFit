@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}My schedule{% endblock %}
+{% block content %}
+<div class="between">
+  <div><h1>My schedule</h1><p class="sub">PT sessions and group classes assigned to you.</p></div>
+  <a class="btn btn-ghost" href="{{ url_for('trainer.schedule', past='0' if show_past else '1') }}">{{ 'Hide past' if show_past else 'Include past' }}</a>
+</div>
+
+{% set ns = namespace(day=None) %}
+<div class="card">
+  <table>
+    <tr><th>Time</th><th>Type</th><th>With / class</th><th>Room</th><th>Details</th><th>Status</th></tr>
+    {% for i in items %}
+      {% if i.start.date() != ns.day %}
+        {% set ns.day = i.start.date() %}
+        <tr><td colspan="6" style="background:#f3f5f3;font-weight:700">{{ i.start.strftime('%A, %B %d') }}</td></tr>
+      {% endif %}
+      <tr>
+        <td>{{ i.start|dt('%H:%M') }}–{{ i.end|dt('%H:%M') }}</td>
+        <td><span class="badge {{ 'b-scheduled' if i.kind == 'PT session' else 'b-medium' }}">{{ i.kind }}</span></td>
+        <td>{% if i.member_id %}<a href="{{ url_for('trainer.member_detail', member_id=i.member_id) }}">{{ i.title }}</a>{% else %}<strong>{{ i.title }}</strong>{% endif %}</td>
+        <td class="muted">{{ i.room }}</td>
+        <td class="small muted">{{ i.detail }}</td>
+        <td><span class="badge b-{{ i.status }}">{{ i.status }}</span></td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="empty">Nothing scheduled.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
