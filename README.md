@@ -2,7 +2,7 @@
 
 COMP 3005 Final Project (Fall 2026), solo submission by Yug Batra (101318475).
 
-**Demo video:** _add your unlisted YouTube link here_
+**Demo video:** https://youtu.be/RrIyA63KBvg
 
 Built with PostgreSQL, Python, the SQLAlchemy ORM and a Flask web interface.
 It has the 8 operations required for a solo project: 4 member, 2 trainer and 2 admin.
@@ -10,7 +10,7 @@ It has the 8 operations required for a solo project: 4 member, 2 trainer and 2 a
 ## Folders
 
 ```
-project-root/
+VitalsDB/
 ├── models/
 │   ├── database.py      database connection (DATABASE_URL) + Base
 │   ├── models.py        all the ORM classes (16 tables)

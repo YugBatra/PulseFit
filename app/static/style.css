@@ -76,7 +76,6 @@ button, .btn { display: inline-block; border: 0; background: var(--brand); color
   border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
 button:hover, .btn:hover { filter: brightness(1.1); text-decoration: none; }
 .btn-ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
-.btn-danger { background: var(--danger); }
 .btn-sm { padding: .3rem .65rem; font-size: .85rem; }
 .actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
 
@@ -92,15 +91,10 @@ button:hover, .btn:hover { filter: brightness(1.1); text-decoration: none; }
 .flash.error { background: var(--danger-soft); color: var(--danger); border: 1px solid #f2c2bd; }
 .bar { height: 8px; background: #e8ece9; border-radius: 99px; overflow: hidden; margin-top: .35rem; }
 .bar > span { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
-.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
-.chip { border: 1px solid var(--brand); color: var(--brand); background: #fff; padding: .3rem .7rem;
-        border-radius: 99px; cursor: pointer; font-weight: 600; font-size: .85rem; }
-.chip:hover { background: var(--brand-soft); }
 .muted { color: var(--muted); }
 .small { font-size: .85rem; }
 .right { text-align: right; }
 .between { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.timeline-room { border-left: 3px solid var(--brand); padding-left: .8rem; margin-bottom: 1rem; }
 .booking { background: var(--brand-soft); border-radius: 6px; padding: .35rem .6rem; margin: .3rem 0;
            font-size: .88rem; }
 .booking.cls { background: #fdeee5; }
@@ -112,12 +106,6 @@ button:hover, .btn:hover { filter: brightness(1.1); text-decoration: none; }
 .role-card h2 { display: flex; gap: .5rem; align-items: center; }
 
 /* SQL panel */
-details.sql { margin-top: 2.5rem; background: #0f1a15; color: #cde7da; border-radius: var(--radius);
-              padding: .8rem 1.1rem; font-size: .8rem; }
-details.sql summary { cursor: pointer; font-weight: 600; color: #8fd1b0; }
-details.sql pre { white-space: pre-wrap; margin: .5rem 0; padding: .5rem .7rem; background: #16261f;
-                  border-radius: 6px; font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
-details.sql h4 { margin: .9rem 0 .3rem; color: #f0b48e; font-size: .8rem; }
 
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }

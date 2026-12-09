@@ -16,7 +16,6 @@ GOAL_TYPES = {
 }
 DAY_NAMES = {1: "Monday", 2: "Tuesday", 3: "Wednesday", 4: "Thursday", 5: "Friday",
              6: "Saturday", 7: "Sunday"}
-PRIORITIES = ["low", "medium", "high"]
 SERVICE_TYPES = ["membership", "pt_session", "group_class", "other"]
 PAYMENT_METHODS = ["credit_card", "debit", "cash", "e_transfer"]
 
@@ -87,13 +86,6 @@ class Trainer(Base):
     @property
     def full_name(self):
         return self.first_name + " " + self.last_name
-
-    @property
-    def certification_list(self):
-        names = []
-        for c in self.certifications:
-            names.append(c.certification)
-        return ", ".join(names)
 
 
 class TrainerCertification(Base):
@@ -283,7 +275,7 @@ class GroupClass(Base):
 
     @property
     def spots_left(self):
-        return self.capacity - len(self.registrations)
+        return self.capacity - self.spots_taken
 
 
 class ClassRegistration(Base):
