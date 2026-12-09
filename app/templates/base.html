@@ -17,18 +17,13 @@
     <nav>
       {% if role == 'member' %}
         <a href="{{ url_for('member.dashboard') }}" class="{{ 'active' if ep == 'member.dashboard' }}">Dashboard</a>
-        <a href="{{ url_for('member.profile') }}" class="{{ 'active' if ep == 'member.profile' }}">Profile &amp; goals</a>
         <a href="{{ url_for('member.health') }}" class="{{ 'active' if ep == 'member.health' }}">Health history</a>
-        <a href="{{ url_for('member.sessions') }}" class="{{ 'active' if ep in ('member.sessions','member.reschedule') }}">Personal training</a>
         <a href="{{ url_for('member.classes') }}" class="{{ 'active' if ep == 'member.classes' }}">Group classes</a>
       {% elif role == 'trainer' %}
-        <a href="{{ url_for('trainer.schedule') }}" class="{{ 'active' if ep == 'trainer.schedule' }}">My schedule</a>
         <a href="{{ url_for('trainer.availability') }}" class="{{ 'active' if ep == 'trainer.availability' }}">Availability</a>
         <a href="{{ url_for('trainer.members') }}" class="{{ 'active' if ep.startswith('trainer.member') }}">Member lookup</a>
       {% elif role == 'admin' %}
         <a href="{{ url_for('admin.rooms') }}" class="{{ 'active' if ep == 'admin.rooms' }}">Room booking</a>
-        <a href="{{ url_for('admin.classes') }}" class="{{ 'active' if ep in ('admin.classes','admin.edit_class') }}">Class management</a>
-        <a href="{{ url_for('admin.equipment') }}" class="{{ 'active' if ep == 'admin.equipment' }}">Equipment</a>
         <a href="{{ url_for('admin.billing') }}" class="{{ 'active' if ep in ('admin.billing','admin.invoice') }}">Billing</a>
       {% endif %}
     </nav>

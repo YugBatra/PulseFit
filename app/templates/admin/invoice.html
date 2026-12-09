@@ -6,10 +6,6 @@
     <h1>Invoice #{{ inv.invoice_id }} <span class="badge b-{{ inv.status }}" style="vertical-align:middle">{{ inv.status|label }}</span></h1>
     <p class="sub">{{ inv.member.full_name }} · issued {{ inv.issued_on.strftime('%b %d, %Y') }} · due {{ inv.due_date.strftime('%b %d, %Y') }}{% if inv.creator %} · created by {{ inv.creator.full_name }}{% endif %}</p>
   </div>
-  {% if inv.status != 'void' and not inv.payments %}
-    <form method="post" action="{{ url_for('admin.void', invoice_id=inv.invoice_id) }}" onsubmit="return confirm('Void this invoice?')">
-      <button class="btn-ghost btn-sm">Void invoice</button></form>
-  {% endif %}
 </div>
 
 <div class="grid g3">
@@ -40,11 +36,6 @@
         <div class="field"><label>Quantity</label><input type="number" name="quantity" value="1" min="1"></div>
         <div class="field"><label>Unit price ($)</label><input name="unit_price" type="number" step="0.01" min="0" required></div>
       </div>
-      <div class="field"><label>Link a PT session (optional)</label>
-        <select name="pt_session_id"><option value="">None</option>
-          {% for s in sessions %}<option value="{{ s.session_id }}">{{ s.start_time|dt('%b %d %H:%M') }} with {{ s.trainer.full_name }} ({{ s.status }})</option>{% endfor %}
-        </select>
-        <div class="small muted" style="margin-top:.25rem">Only this member's sessions that aren't billed yet are listed.</div></div>
       <div class="field"><label>Description</label><input name="description" placeholder="e.g. Monthly membership - January"></div>
       <button type="submit">Add line item</button>
     </form>

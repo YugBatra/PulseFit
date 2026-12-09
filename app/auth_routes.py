@@ -35,7 +35,7 @@ def login():
         if role == "member":
             return redirect(url_for("member.dashboard"))
         elif role == "trainer":
-            return redirect(url_for("trainer.schedule"))
+            return redirect(url_for("trainer.availability"))
         else:
             return redirect(url_for("admin.rooms"))
 
@@ -43,7 +43,7 @@ def login():
     if session.get("role") == "member":
         return redirect(url_for("member.dashboard"))
     if session.get("role") == "trainer":
-        return redirect(url_for("trainer.schedule"))
+        return redirect(url_for("trainer.availability"))
     if session.get("role") == "admin":
         return redirect(url_for("admin.rooms"))
 

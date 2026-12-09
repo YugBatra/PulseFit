@@ -1,8 +1,6 @@
-# Functions for checking bookings (used by members and admins)
+# Helper functions: error messages and double-booking checks
 
-from datetime import datetime, timedelta
-
-from models import ClassRegistration, GroupClass, PTSession, Room, TrainerAvailability
+from models import ClassRegistration, GroupClass, PTSession
 
 
 def error_message(e):
@@ -26,46 +24,6 @@ def error_message(e):
     if "pt_session_id_key" in msg:
         return "That PT session has already been billed."
     return msg
-
-
-def trainer_is_available(db, trainer_id, start, end):
-    # the whole booking has to fit inside one of the trainer's availability slots
-    if start.date() != end.date():
-        return False
-    slots = db.query(TrainerAvailability).filter(TrainerAvailability.trainer_id == trainer_id).all()
-    for slot in slots:
-        same_day = False
-        if slot.day_of_week == start.isoweekday():
-            same_day = True
-        if slot.specific_date == start.date():
-            same_day = True
-        if same_day and slot.start_time <= start.time() and slot.end_time >= end.time():
-            return True
-    return False
-
-
-def trainer_busy(db, trainer_id, start, end, skip_session=None, skip_class=None):
-    # returns a description of what the trainer is already doing, or None if free
-    q = db.query(PTSession).filter(PTSession.trainer_id == trainer_id,
-                                   PTSession.status == "scheduled",
-                                   PTSession.start_time < end,
-                                   PTSession.end_time > start)
-    if skip_session:
-        q = q.filter(PTSession.session_id != skip_session)
-    s = q.first()
-    if s:
-        return "PT: " + s.member.full_name + " (" + s.start_time.strftime("%H:%M") + "-" + s.end_time.strftime("%H:%M") + ")"
-
-    q = db.query(GroupClass).filter(GroupClass.trainer_id == trainer_id,
-                                    GroupClass.status == "scheduled",
-                                    GroupClass.start_time < end,
-                                    GroupClass.end_time > start)
-    if skip_class:
-        q = q.filter(GroupClass.class_id != skip_class)
-    c = q.first()
-    if c:
-        return "Class: " + c.name + " (" + c.start_time.strftime("%H:%M") + "-" + c.end_time.strftime("%H:%M") + ")"
-    return None
 
 
 def room_busy(db, room_id, start, end, skip_session=None, skip_class=None):
@@ -112,26 +70,3 @@ def member_busy(db, member_id, start, end, skip_session=None):
     if c:
         return 'the class "' + c.name + '" at ' + c.start_time.strftime("%H:%M") + " on " + c.start_time.strftime("%b %d")
     return None
-
-
-def find_free_training_room(db, start, end, skip_session=None):
-    rooms = db.query(Room).filter(Room.room_type == "training").order_by(Room.capacity, Room.name).all()
-    for room in rooms:
-        if room_busy(db, room.room_id, start, end, skip_session=skip_session) is None:
-            return room
-    return None
-
-
-def find_open_times(db, trainer_id, day, duration):
-    # every 30 minutes from 6:00 to 22:00, check if the trainer could take a session
-    times = []
-    now = datetime.now()
-    t = datetime(day.year, day.month, day.day, 6, 0)
-    last = datetime(day.year, day.month, day.day, 22, 0)
-    while t + timedelta(minutes=duration) <= last:
-        end = t + timedelta(minutes=duration)
-        if t > now and trainer_is_available(db, trainer_id, t, end):
-            if trainer_busy(db, trainer_id, t, end) is None:
-                times.append(t.strftime("%H:%M"))
-        t = t + timedelta(minutes=30)
-    return times

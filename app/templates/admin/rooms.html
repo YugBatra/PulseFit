@@ -2,28 +2,7 @@
 {% block title %}Room booking{% endblock %}
 {% block content %}
 <h1>Room booking</h1>
-<p class="sub">Every active booking comes from the <code>room_schedule</code> view (PT sessions + classes). Moving a booking is refused if the target room is already in use.</p>
-
-<div class="card">
-  <div class="between">
-    <h2>{{ day.strftime('%A, %B %d, %Y') }}</h2>
-    <div class="actions">
-      <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.rooms', date=prev_day) }}">← Prev</a>
-      <form method="get" class="inline"><input type="date" name="date" value="{{ day }}" onchange="this.form.submit()" style="width:auto"></form>
-      <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.rooms', date=next_day) }}">Next →</a>
-    </div>
-  </div>
-  <div class="grid g3" style="margin-top:1rem">
-    {% for r in rooms %}
-      <div class="timeline-room">
-        <strong>{{ r.name }}</strong> <span class="small muted">{{ r.room_type }} · fits {{ r.capacity }}</span>
-        {% for b in by_room[r.room_id] %}
-          <div class="booking {{ 'cls' if b.booking_type == 'group_class' }}">{{ b.start_time|dt('%H:%M') }}–{{ b.end_time|dt('%H:%M') }} · {{ b.title }}</div>
-        {% else %}<div class="small muted" style="margin-top:.3rem">Free all day</div>{% endfor %}
-      </div>
-    {% endfor %}
-  </div>
-</div>
+<p class="sub">Upcoming bookings come from the <code>room_schedule</code> view (PT sessions + classes). Moving a booking is refused if the new room is too small or already in use.</p>
 
 <div class="card">
   <h2>Assign / move a booking</h2>

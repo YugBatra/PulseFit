@@ -19,8 +19,7 @@
       </td>
       <td class="right">
         {% if c.class_id in mine %}
-          <form class="inline" method="post" action="{{ url_for('member.drop_class', class_id=c.class_id) }}">
-            <span class="badge b-active">Registered</span> <button class="btn-sm btn-ghost">Drop</button></form>
+          <span class="badge b-active">Registered</span>
         {% else %}
           <form class="inline" method="post" action="{{ url_for('member.register_class', class_id=c.class_id) }}">
             <button class="btn-sm">Register</button></form>

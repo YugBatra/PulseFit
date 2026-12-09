@@ -38,7 +38,7 @@
         {% endif %}
       </div>
     {% else %}
-      <p class="empty">No active goals. <a href="{{ url_for('member.profile') }}">Set one</a>.</p>
+      <p class="empty">No active goals.</p>
     {% endfor %}
   </div>
 
@@ -54,7 +54,7 @@
 
 <div class="grid g2">
   <div class="card">
-    <div class="between"><h2>Upcoming PT sessions</h2><a class="small" href="{{ url_for('member.sessions') }}">Book →</a></div>
+    <h2>Upcoming PT sessions</h2>
     <table>
       {% for s in sessions %}
         <tr><td>{{ s.start_time|dt }}</td><td>{{ s.trainer.full_name }}</td><td class="muted">{{ s.room.name }}</td></tr>

@@ -1,4 +1,4 @@
-# Trainer pages: schedule, availability, member lookup (read only)
+# Trainer pages: set availability, member lookup (read only)
 
 from datetime import date, datetime
 
@@ -33,42 +33,6 @@ def get_my_member_ids(db, trainer_id):
             if reg.member_id not in ids:
                 ids.append(reg.member_id)
     return ids
-
-
-# ---------------------------------------------------------------- schedule
-
-@trainer_bp.route("/")
-def schedule():
-    r = login_check()
-    if r:
-        return r
-    db = get_db()
-    trainer_id = session["user_id"]
-    show_past = request.args.get("past") == "1"
-    now = datetime.now()
-
-    sessions_q = db.query(PTSession).filter(PTSession.trainer_id == trainer_id,
-                                            PTSession.status != "cancelled")
-    classes_q = db.query(GroupClass).filter(GroupClass.trainer_id == trainer_id,
-                                            GroupClass.status != "cancelled")
-    if not show_past:
-        sessions_q = sessions_q.filter(PTSession.end_time > now)
-        classes_q = classes_q.filter(GroupClass.end_time > now)
-
-    items = []
-    for s in sessions_q.all():
-        items.append({"kind": "PT session", "start": s.start_time, "end": s.end_time,
-                      "title": s.member.full_name, "room": s.room.name, "status": s.status,
-                      "detail": s.notes or "", "member_id": s.member_id})
-    for c in classes_q.all():
-        items.append({"kind": "Group class", "start": c.start_time, "end": c.end_time,
-                      "title": c.name, "room": c.room.name, "status": c.status,
-                      "detail": str(c.spots_taken) + "/" + str(c.capacity) + " registered",
-                      "member_id": None})
-    # sort everything by start time
-    items.sort(key=lambda item: item["start"])
-
-    return render_template("trainer/schedule.html", items=items, show_past=show_past)
 
 
 # ---------------------------------------------------------------- availability
@@ -133,22 +97,6 @@ def availability():
     one_off.sort(key=lambda s: (s.specific_date, s.start_time))
     return render_template("trainer/availability.html", days=DAY_NAMES, recurring=recurring,
                            one_off=one_off)
-
-
-@trainer_bp.route("/availability/<int:availability_id>/delete", methods=["POST"])
-def delete_availability(availability_id):
-    r = login_check()
-    if r:
-        return r
-    db = get_db()
-    slot = db.get(TrainerAvailability, availability_id)
-    if slot is None or slot.trainer_id != session["user_id"]:
-        return render_template("error.html", title="Access denied",
-                               message="That availability slot is not yours."), 403
-    db.delete(slot)
-    db.commit()
-    flash("Availability slot removed.", "success")
-    return redirect(url_for("trainer.availability"))
 
 
 # ---------------------------------------------------------------- member lookup

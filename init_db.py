@@ -36,23 +36,23 @@ def at(d, hour, minute=0):
 
 def seed(db):
     # ---------- admins ----------
-    priya = AdminStaff(first_name="Priya", last_name="Shah", email="priya.shah@vitalsdb.ca",
+    priya = AdminStaff(first_name="Miranda", last_name="Priestly", email="miranda.priestly@vitalsdb.ca",
                        position="Operations Manager")
-    marcus = AdminStaff(first_name="Marcus", last_name="Lee", email="marcus.lee@vitalsdb.ca",
+    marcus = AdminStaff(first_name="Alfred", last_name="Pennyworth", email="alfred.pennyworth@vitalsdb.ca",
                         position="Front Desk Supervisor")
-    hannah = AdminStaff(first_name="Hannah", last_name="Gagnon", email="hannah.gagnon@vitalsdb.ca",
+    hannah = AdminStaff(first_name="Rohan", last_name="Desai", email="rohan.desai@vitalsdb.ca",
                         position="Billing Coordinator")
     db.add_all([priya, marcus, hannah])
 
     # ---------- trainers ----------
-    alex = Trainer(first_name="Alex", last_name="Chen", email="alex.chen@vitalsdb.ca",
+    alex = Trainer(first_name="Rocky", last_name="Balboa", email="rocky.balboa@vitalsdb.ca",
                    phone="613-555-0101", specialization="Strength & Conditioning",
                    hired_on=date(2021, 3, 1))
-    jordan = Trainer(first_name="Jordan", last_name="Rivera", email="jordan.rivera@vitalsdb.ca",
+    jordan = Trainer(first_name="Kesuke", last_name="Miyagi", email="kesuke.miyagi@vitalsdb.ca",
                      phone="613-555-0102", specialization="Yoga & Mobility", hired_on=date(2022, 6, 15))
-    sam = Trainer(first_name="Sam", last_name="Okafor", email="sam.okafor@vitalsdb.ca",
+    sam = Trainer(first_name="Apollo", last_name="Creed", email="apollo.creed@vitalsdb.ca",
                   phone="613-555-0103", specialization="HIIT & Cardio", hired_on=date(2023, 1, 9))
-    maya = Trainer(first_name="Maya", last_name="Thompson", email="maya.thompson@vitalsdb.ca",
+    maya = Trainer(first_name="Priya", last_name="Sharma", email="priya.sharma@vitalsdb.ca",
                    phone="613-555-0104", specialization="Pilates & Rehab", hired_on=date(2020, 9, 1))
     db.add_all([alex, jordan, sam, maya])
 
@@ -66,29 +66,29 @@ def seed(db):
     maya.certifications.append(TrainerCertification(certification="First Aid & CPR"))
 
     # ---------- members ----------
-    emma = Member(first_name="Emma", last_name="Wilson", email="emma.wilson@gmail.com",
-                  date_of_birth=date(1996, 4, 12), gender="Female", phone="613-555-0201",
+    emma = Member(first_name="Yug", last_name="Batra", email="yug.batra@gmail.com",
+                  date_of_birth=date(2005, 10, 8), gender="Male", phone="613-555-0201",
                   joined_on=today - timedelta(days=120))
-    liam = Member(first_name="Liam", last_name="Patel", email="liam.patel@outlook.com",
+    liam = Member(first_name="Tony", last_name="Stark", email="tony.stark@starkindustries.com",
                   date_of_birth=date(2001, 11, 3), gender="Male", phone="613-555-0202",
                   joined_on=today - timedelta(days=90))
-    olivia = Member(first_name="Olivia", last_name="Nguyen", email="olivia.nguyen@gmail.com",
+    olivia = Member(first_name="Hermione", last_name="Granger", email="hermione.granger@hogwarts.edu",
                     date_of_birth=date(1989, 7, 22), gender="Female", phone="613-555-0203",
                     joined_on=today - timedelta(days=200))
-    noah = Member(first_name="Noah", last_name="Brown", email="noah.brown@yahoo.ca",
+    noah = Member(first_name="Forrest", last_name="Gump", email="forrest.gump@bubbagump.com",
                   date_of_birth=date(1993, 1, 30), gender="Male", phone="613-555-0204",
                   joined_on=today - timedelta(days=45))
-    ava = Member(first_name="Ava", last_name="Martin", email="ava.martin@gmail.com",
+    ava = Member(first_name="Ellen", last_name="Ripley", email="ellen.ripley@weyland.com",
                  date_of_birth=date(1999, 9, 9), gender="Female", phone="613-555-0205",
                  joined_on=today - timedelta(days=300))
-    ethan = Member(first_name="Ethan", last_name="Clarke", email="ethan.clarke@gmail.com",
+    ethan = Member(first_name="Arjun", last_name="Mehta", email="arjun.mehta@gmail.com",
                    date_of_birth=date(2003, 2, 17), gender="Male", phone="613-555-0206",
                    joined_on=today - timedelta(days=5))
-    sophia = Member(first_name="Sophia", last_name="Rossi", email="sophia.rossi@gmail.com",
+    sophia = Member(first_name="Ananya", last_name="Iyer", email="ananya.iyer@gmail.com",
                     date_of_birth=date(1985, 12, 1), gender="Female", phone="613-555-0207",
                     joined_on=today - timedelta(days=60))
-    lucas = Member(first_name="Lucas", last_name="Tremblay", email="lucas.tremblay@videotron.ca",
-                   date_of_birth=date(1998, 5, 25), gender="Non-binary", phone="613-555-0208",
+    lucas = Member(first_name="Bruce", last_name="Wayne", email="bruce.wayne@wayneenterprises.com",
+                   date_of_birth=date(1998, 5, 25), gender="Male", phone="613-555-0208",
                    joined_on=today - timedelta(days=30))
     db.add_all([emma, liam, olivia, noah, ava, ethan, sophia, lucas])
 
@@ -130,25 +130,25 @@ def seed(db):
                              reported_at=at(today - timedelta(days=6), 17, 40)))
     db.add(MaintenanceTicket(equipment=rower, reporter=marcus, priority="low", status="resolved",
                              issue="Performance monitor not turning on.",
-                             assigned_to="In-house (Marcus)",
+                             assigned_to="In-house (Alfred)",
                              reported_at=at(today - timedelta(days=20), 11, 0),
                              resolved_at=at(today - timedelta(days=18), 14, 30),
                              resolution_notes="Replaced the monitor batteries; tested OK."))
 
     # ---------- trainer availability ----------
-    # Alex: Mon/Wed/Fri 8-16 + one extra Saturday
+    # Rocky: Mon/Wed/Fri 8-16 + one extra Saturday
     for d in [1, 3, 5]:
         db.add(TrainerAvailability(trainer=alex, day_of_week=d, start_time=time(8), end_time=time(16)))
     db.add(TrainerAvailability(trainer=alex, specific_date=next_day(6), start_time=time(10),
                                end_time=time(14)))
-    # Jordan: Tue/Thu 7-15 and Sat 9-13
+    # Miyagi: Tue/Thu 7-15 and Sat 9-13
     for d in [2, 4]:
         db.add(TrainerAvailability(trainer=jordan, day_of_week=d, start_time=time(7), end_time=time(15)))
     db.add(TrainerAvailability(trainer=jordan, day_of_week=6, start_time=time(9), end_time=time(13)))
-    # Sam: Mon-Fri 16-21
+    # Apollo: Mon-Fri 16-21
     for d in [1, 2, 3, 4, 5]:
         db.add(TrainerAvailability(trainer=sam, day_of_week=d, start_time=time(16), end_time=time(21)))
-    # Maya: Mon-Wed 10-18
+    # Priya: Mon-Wed 10-18
     for d in [1, 2, 3]:
         db.add(TrainerAvailability(trainer=maya, day_of_week=d, start_time=time(10), end_time=time(18)))
 
@@ -289,20 +289,20 @@ def seed(db):
     db.add(InvoiceLineItem(invoice=inv1, line_no=1, service_type="membership",
                            description="Monthly membership - " + month, unit_price=Decimal("59.99")))
     db.add(InvoiceLineItem(invoice=inv1, line_no=2, service_type="pt_session",
-                           description="PT session with Alex Chen", unit_price=Decimal("75.00"),
+                           description="PT session with Rocky Balboa", unit_price=Decimal("75.00"),
                            pt_session=emma_past))
     db.add(InvoiceLineItem(invoice=inv2, line_no=1, service_type="membership",
                            description="Monthly membership - " + month, unit_price=Decimal("59.99")))
     db.add(InvoiceLineItem(invoice=inv2, line_no=2, service_type="pt_session",
-                           description="PT session with Alex Chen", unit_price=Decimal("75.00"),
+                           description="PT session with Rocky Balboa", unit_price=Decimal("75.00"),
                            pt_session=liam_past))
     db.add(InvoiceLineItem(invoice=inv2, line_no=3, service_type="pt_session",
-                           description="PT session with Alex Chen", unit_price=Decimal("75.00"),
+                           description="PT session with Rocky Balboa", unit_price=Decimal("75.00"),
                            pt_session=liam_past2))
     db.add(InvoiceLineItem(invoice=inv3, line_no=1, service_type="membership",
                            description="Monthly membership - " + month, unit_price=Decimal("59.99")))
     db.add(InvoiceLineItem(invoice=inv3, line_no=2, service_type="pt_session",
-                           description="PT session with Maya Thompson", unit_price=Decimal("75.00"),
+                           description="PT session with Priya Sharma", unit_price=Decimal("75.00"),
                            pt_session=olivia_past))
     db.add(InvoiceLineItem(invoice=inv4, line_no=1, service_type="membership",
                            description="Monthly membership - previous month",

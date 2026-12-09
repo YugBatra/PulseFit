@@ -37,9 +37,7 @@
     <h2>Weekly</h2>
     <table>
       {% for a in recurring %}
-        <tr><td><strong>{{ days[a.day_of_week] }}</strong></td><td>{{ a.start_time.strftime('%H:%M') }}–{{ a.end_time.strftime('%H:%M') }}</td>
-          <td class="right"><form class="inline" method="post" action="{{ url_for('trainer.delete_availability', availability_id=a.availability_id) }}">
-            <button class="btn-sm btn-ghost">Remove</button></form></td></tr>
+        <tr><td><strong>{{ days[a.day_of_week] }}</strong></td><td>{{ a.start_time.strftime('%H:%M') }}–{{ a.end_time.strftime('%H:%M') }}</td></tr>
       {% else %}<tr><td class="empty">No weekly slots.</td></tr>{% endfor %}
     </table>
   </div>
@@ -47,9 +45,7 @@
     <h2>One-off</h2>
     <table>
       {% for a in one_off %}
-        <tr><td><strong>{{ a.specific_date.strftime('%a %b %d, %Y') }}</strong></td><td>{{ a.start_time.strftime('%H:%M') }}–{{ a.end_time.strftime('%H:%M') }}</td>
-          <td class="right"><form class="inline" method="post" action="{{ url_for('trainer.delete_availability', availability_id=a.availability_id) }}">
-            <button class="btn-sm btn-ghost">Remove</button></form></td></tr>
+        <tr><td><strong>{{ a.specific_date.strftime('%a %b %d, %Y') }}</strong></td><td>{{ a.start_time.strftime('%H:%M') }}–{{ a.end_time.strftime('%H:%M') }}</td></tr>
       {% else %}<tr><td class="empty">No one-off slots.</td></tr>{% endfor %}
     </table>
   </div>
