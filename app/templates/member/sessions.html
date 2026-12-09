@@ -20,6 +20,7 @@
 
   {% if selected %}
     <div style="margin-top:.5rem">
+      <p class="small muted" style="margin:0 0 .6rem">{{ selected.specialization }} · certified: {{ selected.certification_list or '–' }}</p>
       <h3>{{ selected.full_name }}'s availability</h3>
       <p class="small muted">{% for a in selected.availability %}{{ a.label }}{{ ' · ' if not loop.last }}{% else %}No availability set.{% endfor %}</p>
     </div>
@@ -59,7 +60,7 @@
       <td class="muted">{{ s.room.name }}</td>
       <td><span class="badge b-{{ s.status }}">{{ s.status }}</span></td>
       <td class="right">
-        {% if s.status == 'scheduled' and s.start_time > now() %}
+        {% if s.status == 'scheduled' and s.start_time > now %}
         <div class="actions" style="justify-content:flex-end">
           <a class="btn btn-sm btn-ghost" href="{{ url_for('member.reschedule', session_id=s.session_id) }}">Reschedule</a>
           <form class="inline" method="post" action="{{ url_for('member.cancel_session', session_id=s.session_id) }}">

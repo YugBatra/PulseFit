@@ -39,7 +39,7 @@
       <td class="num">{{ c.spots_taken }}/{{ c.capacity }}</td>
       <td><span class="badge b-{{ c.status }}">{{ c.status }}</span></td>
       <td class="right">
-        {% if c.status == 'scheduled' and c.start_time > now() %}
+        {% if c.status == 'scheduled' and c.start_time > now %}
         <div class="actions" style="justify-content:flex-end">
           <a class="btn btn-sm btn-ghost" href="{{ url_for('admin.edit_class', class_id=c.class_id) }}">Edit</a>
           <form class="inline" method="post" action="{{ url_for('admin.cancel_class', class_id=c.class_id) }}"

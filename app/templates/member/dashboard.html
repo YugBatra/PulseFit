@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>Welcome back, {{ user_name.split(' ')[0] }}</h1>
+<h1>Welcome back, {{ session.get('name') }}</h1>
 <p class="sub">Your summary, built from the <code>member_dashboard</code> view.</p>
 
 <div class="grid g4">
@@ -43,24 +43,12 @@
   </div>
 
   <div class="card">
-    <h2>Weight trend</h2>
-    {% if weight_trend|length >= 2 %}
-      {% set ws = weight_trend|map(attribute=1)|map('float')|list %}
-      {% set lo, hi = ws|min, ws|max %}
-      {% set span = (hi - lo) if hi > lo else 1 %}
-      <svg viewBox="0 0 300 110" width="100%" height="140" role="img" aria-label="Weight trend">
-        {% set n = ws|length %}
-        <polyline fill="none" stroke="#0f6b4f" stroke-width="2.5" stroke-linejoin="round"
-          points="{% for w in ws %}{{ 10 + loop.index0 * 280 / (n - 1) }},{{ 95 - (w - lo) / span * 80 }} {% endfor %}"/>
-        {% for w in ws %}
-          <circle cx="{{ 10 + loop.index0 * 280 / (n - 1) }}" cy="{{ 95 - (w - lo) / span * 80 }}" r="3.5" fill="#0f6b4f"/>
-        {% endfor %}
-      </svg>
-      <div class="between small muted"><span>{{ weight_trend[0][0]|dt('%b %d') }} · {{ ws[0] }} kg</span>
-        <span>{{ weight_trend[-1][0]|dt('%b %d') }} · {{ ws[-1] }} kg</span></div>
-    {% else %}
-      <p class="empty">Log at least two weights to see a trend.</p>
-    {% endif %}
+    <h2>Recent weigh-ins</h2>
+    <table>
+      {% for h in recent_weights %}
+        <tr><td>{{ h.recorded_at|dt('%b %d, %Y') }}</td><td class="num">{{ h.weight_kg }} kg</td></tr>
+      {% else %}<tr><td class="empty">No weights logged yet.</td></tr>{% endfor %}
+    </table>
   </div>
 </div>
 

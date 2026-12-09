@@ -4,111 +4,94 @@ COMP 3005 Final Project (Fall 2026), solo submission by Yug Batra (101318475).
 
 **Demo video:** _add your unlisted YouTube link here_
 
-PostgreSQL + Python + **SQLAlchemy 2.0 ORM** (bonus) + Flask web UI.
-All 13 operations from the spec are implemented (solo minimum: 8), with 14 ER entities,
-18 relationships, 2 views, 5 triggers and 4 secondary indexes.
+Built with PostgreSQL, Python, the SQLAlchemy ORM and a Flask web interface.
+All 13 operations from the spec are done (solo minimum is 8).
 
-## Project layout
+## Folders
 
 ```
 project-root/
-├── models/                 ORM entity classes (the schema lives here; no DDL.sql/DML.sql needed)
-│   ├── base.py             engine, Session factory, declarative Base, DATABASE_URL
-│   ├── people.py           Member, Trainer, AdminStaff
-│   ├── health.py           FitnessGoal, HealthMetric (weak entity)
-│   ├── scheduling.py       Room, TrainerAvailability, PTSession, GroupClass, ClassRegistration
-│   ├── facility.py         Equipment, MaintenanceTicket
-│   ├── billing.py          Invoice, InvoiceLineItem (weak entity), Payment
-│   └── db_objects.py       views + triggers (DDL events) and read-only view mappings
-├── app/                    application logic
-│   ├── __init__.py         Flask factory, role checks, ORM SQL panel
-│   ├── services/           business rules, one module per role (all DB work via the ORM)
-│   ├── routes/             auth / member / trainer / admin pages
-│   ├── templates/, static/ HTML + CSS
-├── init_db.py              creates the schema and loads sample data through the ORM
-├── run.py                  starts the web server
-├── tests/                  16 tests: success + failure cases for every operation
+├── models/
+│   ├── database.py     database connection (DATABASE_URL) + Base
+│   ├── models.py       all the ORM classes (16 tables)
+│   └── db_setup.py     SQL for the 2 views and the triggers
+├── app/
+│   ├── __init__.py     creates the Flask app
+│   ├── auth_routes.py  login / logout
+│   ├── member_routes.py
+│   ├── trainer_routes.py
+│   ├── admin_routes.py
+│   ├── checks.py       booking checks (trainer available? room free? etc.)
+│   ├── templates/      HTML pages
+│   └── static/         CSS
+├── init_db.py          creates everything and adds the sample data
+├── run.py              starts the website
 └── docs/
-    ├── ERD.pdf             ER diagram, ER→relational mapping, normalization, ORM notes
-    ├── demo_script.md      timed walkthrough for the video
-    └── src/                diagram/report generators + er_diagram.png, relational_schema.png
+    ├── ERD.pdf         ER diagram, mapping to tables, normalization
+    └── demo_script.md  plan for the demo video
 ```
 
 ## How to run
 
-1. **Install PostgreSQL** (14+) and create a database:
+1. Install PostgreSQL and make a database:
    ```sql
    CREATE DATABASE fitness_club;
    ```
-2. **Install the Python packages** (Python 3.10+):
-   ```bash
-   python -m venv .venv
-   # Windows: .venv\Scripts\activate      macOS/Linux: source .venv/bin/activate
+2. Install the Python packages:
+   ```
    pip install -r requirements.txt
    ```
-3. **Point the app at your database** if your login isn't `postgres` / `postgres` on localhost:
-   ```bash
-   # macOS/Linux
-   export DATABASE_URL="postgresql+psycopg://postgres:YOURPASSWORD@localhost:5432/fitness_club"
+3. If your postgres username/password isn't `postgres`/`postgres`, set DATABASE_URL:
+   ```
    # Windows PowerShell
    $env:DATABASE_URL="postgresql+psycopg://postgres:YOURPASSWORD@localhost:5432/fitness_club"
+   # Mac/Linux
+   export DATABASE_URL="postgresql+psycopg://postgres:YOURPASSWORD@localhost:5432/fitness_club"
    ```
-4. **Create the schema and sample data** (this drops and rebuilds everything):
-   ```bash
+4. Create the tables, views, triggers and sample data (this deletes old data):
+   ```
    python init_db.py
    ```
-   Sample dates are generated relative to today, so "upcoming" bookings always lie in the future.
-5. **Start the app** and open <http://127.0.0.1:5000>:
-   ```bash
+5. Start the website and go to http://127.0.0.1:5000
+   ```
    python run.py
    ```
-6. *(optional)* **Run the tests.** They rebuild the database, so run `init_db.py` again afterwards:
-   ```bash
-   pip install pytest
-   python -m pytest tests -v
-   ```
+
+To see the SQL that the ORM runs, start it with `SQL_ECHO=1` set
+(PowerShell: `$env:SQL_ECHO="1"`, Mac/Linux: `export SQL_ECHO=1`). The SQL prints in the terminal.
 
 ## Logging in
 
-The login page lists the accounts stored in the database. Pick a role and an account. Passwords are out of
-scope. Good demo accounts:
+There are no passwords. Pick a role and an account on the login page. Good accounts for testing:
 
-| Role | Account | Why |
-|---|---|---|
-| Member | Emma Wilson | full metric history, 2 goals, PT sessions, classes |
-| Member | Ethan Clarke | brand-new member, no history, good for booking demos |
-| Trainer | Alex Chen | PT sessions + classes; clients Emma, Liam, Lucas |
-| Admin | Priya Shah | opened the open tickets and invoices |
+- Member: **Emma Wilson** (has metric history, goals, sessions and classes) or **Ethan Clarke** (new member)
+- Trainer: **Alex Chen**
+- Admin: **Priya Shah**
 
 ## Operations
 
-| # | Role | Operation | Page |
-|---|---|---|---|
-| 1 | Member | Registration | Login → "Register as a member" |
-| 2 | Member | Profile + fitness goals | Profile & goals |
-| 3 | Member | Health history (append-only) | Health history |
-| 4 | Member | Dashboard (`member_dashboard` view) | Dashboard |
-| 5 | Member | Book / reschedule / cancel PT session | Personal training |
-| 6 | Member | Register / drop group class (capacity trigger) | Group classes |
-| 7 | Trainer | Set availability (overlap trigger) | Availability |
-| 8 | Trainer | Schedule view | My schedule |
-| 9 | Trainer | Member lookup (case-insensitive, read-only) | Member lookup |
-| 10 | Admin | Room booking (`room_schedule` view) | Room booking |
-| 11 | Admin | Equipment maintenance | Equipment |
-| 12 | Admin | Class management | Class management |
-| 13 | Admin | Billing & simulated payments (status triggers) | Billing |
+| # | Role | Operation |
+|---|---|---|
+| 1 | Member | Registration |
+| 2 | Member | Profile + fitness goals |
+| 3 | Member | Health history (new rows only, old ones kept) |
+| 4 | Member | Dashboard (uses the `member_dashboard` view) |
+| 5 | Member | Book / reschedule / cancel PT sessions |
+| 6 | Member | Register for / drop group classes (capacity trigger) |
+| 7 | Trainer | Set availability (overlap trigger) |
+| 8 | Trainer | Schedule view |
+| 9 | Trainer | Member lookup (case-insensitive, read only, only their own clients) |
+| 10 | Admin | Room booking (uses the `room_schedule` view) |
+| 11 | Admin | Equipment maintenance tickets |
+| 12 | Admin | Class management |
+| 13 | Admin | Billing + fake payments (invoice status triggers) |
 
-Every page ends with a collapsible **"SQL generated by the ORM"** panel showing the exact statements
-SQLAlchemy sent to PostgreSQL for that page and for the action before it. This is useful for the demo video.
+## ORM notes
 
-## ORM usage (bonus)
-
-- Entity classes in `models/` map every table, with `relationship()` for one-to-many, many-to-one and the
-  many-to-many Member ↔ GroupClass relationship through the `ClassRegistration` association class.
-- `Base.metadata.create_all()` creates the tables, constraints and indexes. Views and triggers are attached as
-  SQLAlchemy `DDL` events (the only raw SQL in the project), so the same call creates them too.
-- `init_db.py` inserts all sample data as ORM objects; services use `select()`, `db.get()`, `db.add()`,
-  `db.delete()` and attribute updates. No hand-written SQL strings are used at runtime.
-- The two views are mapped to read-only classes (`MemberDashboard`, `RoomSchedule`) and queried like entities.
-- Loading strategies: `lazy="selectin"` for small, always-shown collections and `joinedload()` for list
-  pages, to avoid N+1 queries.
+- Every table is a class in `models/models.py`, with its keys, foreign keys, constraints, indexes
+  and `relationship()`s.
+- `init_db.py` runs `Base.metadata.create_all()` to make the tables, then `db_setup.py` adds the views and
+  triggers (the ORM can't make those). The sample data is added as objects with `db.add()`, so there is no
+  DDL.sql or DML.sql file.
+- The routes use `db.query()`, `db.get()`, `db.add()`, `db.delete()` and `db.commit()`. The only SQL strings in
+  the app are the two short `SELECT`s that read the views.
